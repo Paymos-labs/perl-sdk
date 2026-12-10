@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Perl ${{ matrix.perl }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        perl: [ '5.36', '5.38', '5.40' ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Perl ${{ matrix.perl }}
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: ${{ matrix.perl }}
+
+      - name: Install distribution dependencies
+        run: cpanm --installdeps --notest .
+
+      - name: Configure, test, distcheck, disttest, and validate META.json
+        run: |
+          perl Makefile.PL
+          make
+          make test
+          make distcheck
+          make disttest
+          perl -MCPAN::Meta -MCPAN::Meta::Validator -e '
+            my $meta = CPAN::Meta->load_file("WebService-Paymos-v1.0.0/META.json");
+            my $val  = CPAN::Meta::Validator->new($meta->as_struct);
+            die join("\n", $val->errors) unless $val->is_valid;
+            print "CPAN::Meta v2 valid\n";
+          '

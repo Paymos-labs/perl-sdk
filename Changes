@@ -1,0 +1,10 @@
+Revision history for Perl distribution WebService-Paymos
+
+v1.0.0 2026-12-10
+    - Initial CPAN release of WebService::Paymos for the Paymos Merchant API v1.
+    - Canonical HMAC-SHA256 request signing with RFC 3986 sorted query strings and bodyless empty body_hash handling.
+    - Explicit HTTP::Tiny TLS certificate verification (verify_SSL => 1), redirect disabled (max_redirect => 0), bounded streaming response cap (max_response_bytes), and capped retry delays (max_retry_delay).
+    - Strict client-side key-scope isolation for Payment (pk_*), Payout (rk_*), and Sandbox simulation (pk_test_*, rk_test_*) endpoints.
+    - Complete Merchant API v1 resource coverage: invoices, payment channels, payment channel deposits, refunds, balances, withdrawals, anonymous system time, and sandbox simulators (including paid_late).
+    - Constant-time webhook signature verification and strict event parsing in WebService::Paymos::Webhook with dual v1 rotation, strict canonical timestamps, replay tolerance, and 1 MiB payload cap.
+    - Structured RFC 9457 ProblemDetails exceptions with recursive secret redaction in WebService::Paymos::Error.
